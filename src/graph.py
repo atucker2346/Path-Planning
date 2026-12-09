@@ -1,3 +1,4 @@
+
 import os
 import numpy as np
 
@@ -8,8 +9,14 @@ class Cell(object):
         self.j = j  # y-axis index (row)
 
 
-"""TODO: You may consider defining a class to store your node data. If so, do
-that here."""
+class Node(object):
+    """Stores the search data for one cell of the grid."""
+    def __init__(self, i, j):
+        self.i = i
+        self.j = j
+        self.distance = float('inf')  # Cost of the best known path from the start.
+        self.parent = None            # (i, j) of the previous cell on that path.
+        self.visited = False          # True once the cell has been expanded/discovered.
 
 
 class GridGraph:
@@ -45,7 +52,7 @@ class GridGraph:
         self.set_collision_radius(collision_radius)
         self.visited_cells = []  # Stores which cells have been visited in order for visualization.
 
-        # TODO: Define any additional member variables to store node data.
+        self.nodes = []  # nodes[j][i] holds the Node for cell (i, j). Built in init_graph().
 
     def as_string(self):
         """Returns the map data as a string for visualization."""
@@ -154,8 +161,10 @@ class GridGraph:
         """Returns a Cell object representing the parent of the given cell, or
         None if the node has no parent. This function is used to trace back the
         path after graph search."""
-        # TODO (P3): Return the parent of the node at the cell.
-        return None
+        parent = self.nodes[cell.j][cell.i].parent
+        if parent is None:
+            return None
+        return Cell(parent[0], parent[1])
 
     def init_graph(self):
         """Initializes the node data in the graph in preparation for graph search.
@@ -166,15 +175,15 @@ class GridGraph:
         values, like the distances and the nodes."""
         self.visited_cells = []  # Reset visited cells for visualization.
 
-        # TODO (P3): Initialize your graph nodes.
+        self.nodes = [[Node(i, j) for i in range(self.width)] for j in range(self.height)]
 
     def find_neighbors(self, i, j):
         """Returns a list of the neighbors of the given cell. This should not
         include any cells outside of the bounds of the graph."""
         nbrs = []
-        # TODO (P3): Return a list of the indices of all the neighbors of the node
-        # at cell (i, j). You should not include any cells that are outside of the
-        # bounds of the graph.
-
-        # HINT: The function is_cell_in_bounds() might come in handy.
+        # 4-connected grid: left, right, up, down.
+        for di, dj in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            ni, nj = i + di, j + dj
+            if self.is_cell_in_bounds(ni, nj):
+                nbrs.append(Cell(ni, nj))
         return nbrs
