@@ -36,7 +36,7 @@ if __name__ == "__main__":
     start = graph.pos_to_cell(*start_pose[:2])
 
     path = []
-    # TODO: Call graph search function and put the result in path.
+    path = a_star_search(graph, start, goal)
 
     # Send the path to the robot.
     print(f"Found path of length {len(path)}. Driving to the goal!")
